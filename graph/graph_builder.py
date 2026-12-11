@@ -459,14 +459,17 @@ class CreditRiskGraphBuilder:
         for feature, value in drift_results.items():
 
             try:
-
+                psi_val = value.get("psi", 0.0) if isinstance(value, dict) else value
                 drifts.append({
                     "feature": str(feature),
-                    "psi": float(value)
+                    "psi": float(psi_val)
                 })
 
-            except:
+            except (TypeError, ValueError):
                 continue
+
+        if not drifts:
+            return
 
         query = """
 
