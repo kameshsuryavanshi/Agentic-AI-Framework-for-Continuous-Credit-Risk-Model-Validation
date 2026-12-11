@@ -7,6 +7,7 @@ from config import (
 
 from agents.rag_pipeline import RegulatoryRAG
 
+from utils.helpers import extract_llm_text
 from utils.logger import get_logger
 
 logger = get_logger("ai_agents")
@@ -82,7 +83,7 @@ class BaseAgent:
             final_prompt
         )
 
-        return response.content
+        return extract_llm_text(response.content)
 
 
 # =========================================================

@@ -8,6 +8,7 @@ from pyvis.network import Network
 from graph.graph_queries import GraphQueries
 from graph.graph_rag_pipeline import GraphRAGPipeline
 from config import settings
+from utils.helpers import extract_llm_text
 from utils.logger import get_logger
 
 
@@ -58,7 +59,7 @@ class GraphRiskAgent:
 
         response = self.llm.invoke(prompt)
 
-        return response.content
+        return extract_llm_text(response.content)
 
     # =====================================================
     # STAGE 3 ANALYSIS
@@ -87,7 +88,7 @@ class GraphRiskAgent:
 
         response = self.llm.invoke(prompt)
 
-        return response.content
+        return extract_llm_text(response.content)
 
     # =====================================================
     # GRAPH RAG QUERY

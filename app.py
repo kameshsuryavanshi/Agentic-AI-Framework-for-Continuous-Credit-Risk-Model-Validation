@@ -14,6 +14,7 @@ from models.ecl_engine import IFRS9Engine
 from models.preprocessing import LendingClubPreprocessor
 from models.risk_model import CreditRiskModel
 from models.validation import ValidationEngine
+from utils.helpers import extract_llm_text
 from utils.logger import get_logger
 
 logger = get_logger("main")
@@ -122,7 +123,7 @@ def run_pipeline(
             "graph_insights": graph_risk_summary,
         }
         final_report = workflow.run(workflow_state)
-        final_report_text = final_report["final_report"]
+        final_report_text = extract_llm_text(final_report["final_report"])
 
         report_path = REPORT_DIR / "final_validation_report.txt"
         report_path.write_text(final_report_text, encoding="utf-8")

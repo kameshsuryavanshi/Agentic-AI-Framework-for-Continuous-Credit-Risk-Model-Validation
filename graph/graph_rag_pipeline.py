@@ -2,6 +2,7 @@ from langchain_neo4j import Neo4jGraph
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from config import settings
+from utils.helpers import extract_llm_text
 from utils.logger import get_logger
 
 logger = get_logger("graph_rag")
@@ -78,7 +79,7 @@ class GraphRAGPipeline:
             """
             response = self.llm.invoke(prompt)
             if hasattr(response, "content"):
-                cypher_query = response.content.strip()
+                cypher_query = extract_llm_text(response.content).strip()
             elif hasattr(response, "text"):
                 cypher_query = response.text.strip()
             else:

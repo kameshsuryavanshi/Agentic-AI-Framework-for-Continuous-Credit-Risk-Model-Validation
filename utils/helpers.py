@@ -8,6 +8,19 @@ from utils.logger import get_logger
 logger = get_logger("helpers")
 
 
+def extract_llm_text(content) -> str:
+    """Normalize LangChain/Gemini response content (str or list of blocks) into plain text."""
+    if isinstance(content, list):
+        parts = []
+        for block in content:
+            if isinstance(block, dict) and "text" in block:
+                parts.append(str(block["text"]))
+            else:
+                parts.append(str(block))
+        return "".join(parts).strip()
+    return str(content)
+
+
 # =========================================================
 # SAVE DATAFRAME
 # =========================================================
