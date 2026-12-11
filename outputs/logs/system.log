@@ -3962,3 +3962,24 @@ Failed to establish connection to ResolvedIPv4Address(('127.0.0.1', 7687)) (reas
 2026-12-11 09:52:51,451 | INFO | risk_model | Evaluating model
 2026-12-11 09:52:51,455 | INFO | risk_model | Metrics: {'auc': np.float64(0.5113122171945702), 'accuracy': 0.5833333333333334, 'precision': np.float64(0.6097560975609756), 'recall': np.float64(0.7352941176470589), 'f1_score': np.float64(0.6666666666666666)}
 2026-12-11 09:52:51,457 | INFO | validation | Running drift analysis
+2026-12-11 10:07:05,795 | INFO | risk_model | Loading model
+2026-12-11 10:07:43,945 | WARNING | Neo4jManager | Neo4j driver initialization failed: URI scheme '' is not supported. Supported URI schemes are ['bolt', 'bolt+ssc', 'bolt+s', 'neo4j', 'neo4j+ssc', 'neo4j+s']. Examples: bolt://host[:port] or neo4j://host[:port][?routing_context]
+2026-12-11 10:07:43,945 | WARNING | Neo4jManager | Neo4j driver initialization failed: URI scheme '' is not supported. Supported URI schemes are ['bolt', 'bolt+ssc', 'bolt+s', 'neo4j', 'neo4j+ssc', 'neo4j+s']. Examples: bolt://host[:port] or neo4j://host[:port][?routing_context]
+2026-12-11 10:07:43,945 | INFO | graph_rag | Initializing GraphRAG pipeline
+2026-12-11 10:07:43,945 | WARNING | graph_rag | Neo4jGraph unavailable (running in offline fallback mode): Did not find url, please add an environment variable `NEO4J_URI` which contains it, or pass `url` as a named parameter.
+2026-12-11 11:31:51,492 | WARNING | Neo4jManager | Neo4j driver initialization failed: URI scheme '' is not supported. Supported URI schemes are ['bolt', 'bolt+ssc', 'bolt+s', 'neo4j', 'neo4j+ssc', 'neo4j+s']. Examples: bolt://host[:port] or neo4j://host[:port][?routing_context]
+2026-12-11 11:31:55,477 | INFO | risk_model | Loading model
+2026-12-11 11:31:55,487 | INFO | fastapi | Received prediction request
+2026-12-11 11:31:55,494 | INFO | ecl_engine | Running IFRS9 engine
+2026-12-11 11:31:55,494 | INFO | ecl_engine | IFRS9 calculation completed
+2026-12-11 11:31:55,495 | INFO | graph_rag | Initializing GraphRAG pipeline
+2026-12-11 11:31:55,495 | WARNING | graph_rag | Neo4jGraph unavailable (running in offline fallback mode): Did not find url, please add an environment variable `NEO4J_URI` which contains it, or pass `url` as a named parameter.
+2026-12-11 11:31:55,495 | WARNING | Neo4jManager | Neo4j driver initialization failed: URI scheme '' is not supported. Supported URI schemes are ['bolt', 'bolt+ssc', 'bolt+s', 'neo4j', 'neo4j+ssc', 'neo4j+s']. Examples: bolt://host[:port] or neo4j://host[:port][?routing_context]
+2026-12-11 11:31:55,495 | INFO | graph_rag | Initializing GraphRAG pipeline
+2026-12-11 11:31:55,495 | WARNING | graph_rag | Neo4jGraph unavailable (running in offline fallback mode): Did not find url, please add an environment variable `NEO4J_URI` which contains it, or pass `url` as a named parameter.
+2026-12-11 11:31:55,531 | INFO | risk_model | Preparing train/test datasets
+2026-12-11 11:31:55,532 | INFO | risk_model | Training XGBoost model
+2026-12-11 11:31:55,844 | INFO | risk_model | Training completed
+2026-12-11 11:31:55,844 | INFO | risk_model | Evaluating model
+2026-12-11 11:31:55,848 | INFO | risk_model | Metrics: {'auc': np.float64(0.5113122171945702), 'accuracy': 0.5833333333333334, 'precision': np.float64(0.6097560975609756), 'recall': np.float64(0.7352941176470589), 'f1_score': np.float64(0.6666666666666666)}
+2026-12-11 11:31:55,851 | INFO | validation | Running drift analysis
