@@ -124,9 +124,9 @@ class ValidationEngine:
 
             drift_metrics[col] = {
 
-                "psi": round(psi, 4),
-                "ks_stat": round(ks_stat, 4),
-                "drift_detected": (
+                "psi": float(round(psi, 4)),
+                "ks_stat": float(round(ks_stat, 4)),
+                "drift_detected": bool(
                     psi > PSI_THRESHOLD
                 )
 

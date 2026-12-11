@@ -1,3 +1,5 @@
+import ast
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -87,13 +89,14 @@ class DashboardComponents:
             for col in raw.columns:
                 val = raw[col].iloc[0]
                 if isinstance(val, str) and val.startswith("{"):
-                    import ast
-                    parsed = ast.literal_eval(val)
+                    cleaned = re.sub(r"np\.(?:float|int)\d*\(([^)]+)\)", r"\1", val)
+                    cleaned = cleaned.replace("np.True_", "True").replace("np.False_", "False")
+                    parsed = ast.literal_eval(cleaned)
                     rows.append({
                         "Feature": col,
-                        "PSI": parsed.get("psi"),
-                        "KS Stat": parsed.get("ks_stat"),
-                        "Drift Detected": parsed.get("drift_detected"),
+                        "PSI": float(parsed.get("psi", 0.0)),
+                        "KS Stat": float(parsed.get("ks_stat", 0.0)),
+                        "Drift Detected": bool(parsed.get("drift_detected", False)),
                     })
             if rows:
                 df = pd.DataFrame(rows)
