@@ -1,3 +1,4 @@
+from anyio import Path
 from langchain_google_genai import ChatGoogleGenerativeAI
 
 from graph.graph_queries import GraphQueries
@@ -25,7 +26,7 @@ class GraphRiskAgent:
 
             model="gemini-2.5-flash",
 
-            google_api_key=settings.GOOGLE_API_KEY,
+            google_api_key=settings.google_api_key,
 
             temperature=0.2
 
@@ -108,42 +109,49 @@ class GraphRiskAgent:
     # =====================================================
 
     def save_interactive_graph(self):
-
+        """
+        Builds the graph, visualizes it, saves it to HTML, and returns the file path string.
+        Fixes Issue 4: Ensures a string path is returned, not a tuple from save_graph.
+        """
+        # Ensure the graph is built
         G = self.build_graph()
 
-        net = Network(
+        if G.number_of_nodes() == 0:
+            logger.warning("No nodes found in graph to visualize.")
+            return None
 
+        # Initialize the network visualization
+        net = Network(
             height="750px",
             width="100%",
             bgcolor="#111111",
-            font_color="white"
-
+            font_color="white",
+            notebook=False  # Explicitly set to avoid notebook-specific issues
         )
 
+        # Add nodes
         for node in G.nodes():
-
             net.add_node(
-
                 str(node),
-
                 label=str(node)
-
             )
 
+        # Add edges
         for edge in G.edges():
-
             net.add_edge(
-
-                str(edge[0]),
-                str(edge[1])
-
+                str(edge),
+                str(edge)
             )
 
-        output_path = (
-            "outputs/graphs/"
-            "knowledge_graph.html"
-        )
+        # Ensure output directory exists
+        Path("outputs/graphs").mkdir(parents=True, exist_ok=True)
 
+        output_path = "outputs/graphs/knowledge_graph.html"
+
+        # Save the graph
+        # save_graph returns a tuple (success, path) in some versions,
+        # but we strictly need the path string for Streamlit.
         net.save_graph(output_path)
 
+        # FIX: Explicitly return the string path, ignoring the return value of save_graph
         return output_path

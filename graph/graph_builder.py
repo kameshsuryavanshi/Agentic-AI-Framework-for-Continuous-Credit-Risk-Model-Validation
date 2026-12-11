@@ -8,7 +8,7 @@ from utils.logger import get_logger
 logger = get_logger("CreditRiskGraphBuilder")
 
 BATCH_SIZE = 5000
-MAX_GRAPH_ROWS = 100000
+MAX_GRAPH_ROWS = 10000
 
 
 class CreditRiskGraphBuilder:
@@ -163,7 +163,6 @@ class CreditRiskGraphBuilder:
     # =====================================================
 
     def create_borrowers(self, df):
-
         logger.info("Creating borrower nodes")
 
         income_col = self.get_first_existing_column(
@@ -178,45 +177,41 @@ class CreditRiskGraphBuilder:
 
         total_rows = len(df)
 
-        for i in range(0, total_rows, BATCH_SIZE):
-
-            batch_df = df.iloc[i:i+BATCH_SIZE]
-
-            borrowers = []
-
-            for _, row in batch_df.iterrows():
-
-                borrowers.append({
-
-                    "borrower_id": str(row["borrower_id"]),
-
-                    "annual_income": float(
-                        row.get(income_col, 0)
-                    ),
-
-                    "fico_score": float(
-                        row.get(fico_col, 0)
-                    )
-                })
-
-            query = """
-
+        # Prepare query once outside the loop for efficiency
+        query = """
             UNWIND $rows AS row
-
-            MERGE (b:Borrower {
-                borrower_id: row.borrower_id
-            })
-
+            MERGE (b:Borrower {borrower_id: row.borrower_id})
             SET
                 b.annual_income = row.annual_income,
                 b.fico_score = row.fico_score
+        """
 
-            """
+        for i in range(0, total_rows, BATCH_SIZE):
+            batch_df = df.iloc[i:i+BATCH_SIZE]
+
+            # Build the correct rows list directly from the dataframe
+            # Do not create a separate 'borrowers' list unless you need it elsewhere
+            rows = []
+
+            for _, row in batch_df.iterrows():
+                rows.append({
+                    "borrower_id": str(row["borrower_id"]),
+                    "annual_income": float(row.get(income_col, 0)),
+                    "fico_score": float(row.get(fico_col, 0))
+                })
+
+            # Execute the query once with the correct data
+            if not rows:
+                continue
 
             self.neo4j.execute_query(
                 query,
-                {"rows": borrowers}
+                {"rows": rows}
             )
+            logger.info(
+                f"Processed batch {i//BATCH_SIZE + 1}, {len(rows)} borrowers")
+
+        logger.info("Borrower creation completed")
 
     # =====================================================
     # CREATE LOANS

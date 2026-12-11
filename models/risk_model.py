@@ -13,7 +13,7 @@ from sklearn.metrics import (
     f1_score
 )
 
-from config import PD_MODEL_FILE
+from config import PD_MODEL_FILE, FEATURE_COLUMNS_FILE
 from utils.logger import get_logger
 
 logger = get_logger("risk_model")
@@ -23,6 +23,7 @@ class CreditRiskModel:
 
     def __init__(self):
 
+        self.feature_columns = None
         self.model = XGBClassifier(
 
             n_estimators=300,
@@ -70,6 +71,8 @@ class CreditRiskModel:
     def train(self, X_train, y_train):
 
         logger.info("Training XGBoost model")
+        if hasattr(X_train, "columns"):
+            self.feature_columns = list(X_train.columns)
 
         self.model.fit(
             X_train,
@@ -78,13 +81,25 @@ class CreditRiskModel:
 
         logger.info("Training completed")
 
+    def _align_features(self, X):
+
+        if self.feature_columns is None or not isinstance(X, pd.DataFrame):
+            return X
+
+        aligned = X.copy()
+        for col in self.feature_columns:
+            if col not in aligned.columns:
+                aligned[col] = 0.0
+        return aligned[self.feature_columns]
+
     # =====================================================
     # PREDICT
     # =====================================================
 
     def predict(self, X):
 
-        return self.model.predict(X)
+        X_aligned = self._align_features(X)
+        return self.model.predict(X_aligned)
 
     # =====================================================
     # PREDICT PROBABILITY
@@ -92,7 +107,8 @@ class CreditRiskModel:
 
     def predict_probability(self, X):
 
-        probs = self.model.predict_proba(X)
+        X_aligned = self._align_features(X)
+        probs = self.model.predict_proba(X_aligned)
 
         return probs[:, 1]
 
@@ -171,11 +187,17 @@ class CreditRiskModel:
     def save_model(self):
 
         logger.info("Saving model")
+        PD_MODEL_FILE.parent.mkdir(parents=True, exist_ok=True)
 
         joblib.dump(
             self.model,
             PD_MODEL_FILE
         )
+        if self.feature_columns is not None:
+            joblib.dump(
+                self.feature_columns,
+                FEATURE_COLUMNS_FILE
+            )
 
     # =====================================================
     # LOAD MODEL
@@ -188,3 +210,7 @@ class CreditRiskModel:
         self.model = joblib.load(
             PD_MODEL_FILE
         )
+        if FEATURE_COLUMNS_FILE.exists():
+            self.feature_columns = joblib.load(
+                FEATURE_COLUMNS_FILE
+            )
